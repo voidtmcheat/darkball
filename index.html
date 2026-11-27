@@ -1,1 +1,511 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>DARKball | نتایج زنده فوتبال</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0d12;--card:#151923;--line:#252b39;--text:#eef0f6;--muted:#8b93a7;--accent:#b6ff3b;--live:#ff4d5e;--on-accent:#0b0d12;--track:#3b4256;color-scheme:dark}
+:root[data-theme="light"]{--bg:#f3f4f7;--card:#fff;--line:#e2e5ec;--text:#161a23;--muted:#5d6577;--accent:#2f7d0c;--live:#d6283b;--on-accent:#fff;--track:#d5d9e2;color-scheme:light}
+body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:85px;font-size:14px}
+.wrap{max-width:720px;margin:auto}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--accent)}
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:12px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:900;direction:ltr}
+.logo b{color:var(--accent)}
+.icon{background:var(--card);border-radius:10px;padding:8px 11px}
+.search{width:100%;margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+main{padding:12px}
+.row{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px 14px;color:var(--muted);text-align:center;font-size:12px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:bold}
+h2{font-size:16px;margin:14px 0 10px}
+.box{background:var(--card);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.pad{padding:14px}
+.lhead{display:flex;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--line);font-size:12px;font-weight:bold}
+.m{display:grid;grid-template-columns:1fr 76px 1fr 30px;align-items:center;gap:6px;padding:13px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+.m:last-child{border:0}
+.t{display:flex;align-items:center;gap:7px;min-width:0;font-size:12px}
+.t.away{flex-direction:row-reverse}
+.t span{overflow:hidden;text-overflow:ellipsis}
+img.logo-s{width:26px;height:26px;object-fit:contain;flex:none}
+.mid{text-align:center}
+.sc{font-size:17px;font-weight:bold;direction:rtl}
+.st{font-size:10px;color:var(--muted);margin-top:3px}
+.live .st,.live .sc{color:var(--live)}
+.star{font-size:18px;color:var(--muted)}
+.star.on{color:#ffc93c}
+.empty{text-align:center;color:var(--muted);padding:30px 15px;line-height:2}
+.btn{background:var(--accent);color:var(--on-accent);border-radius:10px;padding:9px 18px;margin-top:8px;font-weight:bold;display:inline-block;text-decoration:none}
+.hero{text-align:center;padding:18px 10px}
+.hero .teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:14px 0}
+.hero img{width:60px;height:60px;object-fit:contain;display:block;margin:0 auto 8px}
+.hero .sc{font-size:30px}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:10px 5px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:normal}
+td.name{text-align:right}
+td.name div{display:flex;align-items:center;gap:7px}
+tr[data-team]{cursor:pointer}
+.stat{padding:10px 14px}
+.stat div{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}
+.bar{height:6px;border-radius:6px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.pitch{background:repeating-linear-gradient(#14532d 0 40px,#166534 40px 80px);padding:12px 4px;display:flex;flex-direction:column;gap:14px;position:relative}
+.line{display:flex;justify-content:space-around}
+.dot{color:#fff;text-align:center;font-size:10px;width:70px;line-height:1.5}
+.dot b{display:flex;width:30px;height:30px;border-radius:50%;background:#fff;color:#111;align-items:center;justify-content:center;margin:auto auto 4px}
+.li{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;align-items:center}
+.li b{min-width:34px;color:var(--accent)}
+.news{display:flex;gap:11px;padding:11px;text-decoration:none;color:var(--text);direction:ltr;text-align:left}
+.news img{width:100px;height:72px;object-fit:cover;border-radius:9px;flex:none}
+.news h3{font-size:13px;line-height:1.5}
+.news p{font-size:11px;color:var(--muted);margin-top:5px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.grid button{background:var(--card);border-radius:12px;padding:13px 5px;font-size:12px}
+.grid img{width:42px;height:42px;object-fit:contain;display:block;margin:0 auto 7px}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 2px calc(9px + env(safe-area-inset-bottom))}
+.bottom button{color:var(--muted);font-size:10px;line-height:2}
+.bottom button.on{color:var(--accent);font-weight:bold}
+#toast{position:fixed;bottom:90px;left:12px;right:12px;max-width:500px;margin:auto;background:var(--accent);color:var(--on-accent);padding:12px;border-radius:12px;font-weight:bold;text-align:center;z-index:30;display:none}
+.field{display:block;margin-bottom:12px;font-size:12px;color:var(--muted)}
+.field input{display:block;width:100%;margin-top:5px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px}
+.msg{color:var(--live);font-size:12px;min-height:20px;margin-top:6px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
+</style>
+<script>try{if(JSON.parse(localStorage.getItem('db_theme'))==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top">
+  <div class="logo"><b>DARK</b>ball ⚽</div>
+  <div><button class="icon" data-go="settings" aria-label="تنظیمات">⚙️</button> <button class="icon" id="refresh" aria-label="بروزرسانی">🔄</button></div>
+ </div>
+ <input class="search" id="search" type="search" placeholder="جستجوی تیم یا لیگ...">
+</div></header>
 
+<main class="wrap" id="app"></main>
+<footer>DARKball © 2026 — منبع نتایج و اخبار: ESPN</footer>
+
+<nav class="bottom" id="nav">
+ <button data-go="home">🏠<br>مسابقات</button>
+ <button data-go="live">🔴<br>زنده</button>
+ <button data-go="leagues">🏆<br>لیگ‌ها</button>
+ <button data-go="news">📰<br>اخبار</button>
+ <button data-go="fav">⭐<br>من</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+/* ========= تنظیمات: این بخش را می‌توانی ویرایش کنی ========= */
+
+/* مسابقاتی که سرویس خارجی ندارد (مثل لیگ ایران) را اینجا دستی اضافه کن.
+   مثال:
+   {date:'2026-12-01', time:'16:00', league:'لیگ برتر ایران',
+    home:'تیم میزبان', away:'تیم مهمان', score:'', status:'برنامه مسابقه'}   */
+const MANUAL_MATCHES=[];
+
+const LEAGUES={
+ 'eng.1':'🏴󠁧󠁢󠁥󠁮󠁧󠁿 لیگ برتر انگلیس','esp.1':'🇪🇸 لالیگا','ita.1':'🇮🇹 سری آ','ger.1':'🇩🇪 بوندسلیگا','fra.1':'🇫🇷 لیگ ۱ فرانسه',
+ 'uefa.champions':'🏆 لیگ قهرمانان اروپا','uefa.europa':'🥈 لیگ اروپا','ned.1':'🇳🇱 لیگ هلند','por.1':'🇵🇹 لیگ پرتغال',
+ 'tur.1':'🇹🇷 لیگ ترکیه','ksa.1':'🇸🇦 لیگ عربستان','usa.1':'🇺🇸 MLS'
+};
+
+const FA={'Real Madrid':'رئال مادرید','Barcelona':'بارسلونا','Atlético Madrid':'اتلتیکو مادرید','Manchester United':'منچستریونایتد','Manchester City':'منچسترسیتی','Liverpool':'لیورپول','Chelsea':'چلسی','Arsenal':'آرسنال','Tottenham Hotspur':'تاتنهام','Newcastle United':'نیوکاسل','Aston Villa':'استون ویلا','Bayern Munich':'بایرن مونیخ','Borussia Dortmund':'دورتموند','Bayer Leverkusen':'بایرلورکوزن','Juventus':'یوونتوس','Internazionale':'اینتر','AC Milan':'میلان','Napoli':'ناپولی','AS Roma':'رم','Paris Saint-Germain':'پاری‌سن‌ژرمن','Marseille':'مارسی','Benfica':'بنفیکا','FC Porto':'پورتو','Ajax Amsterdam':'آژاکس','Galatasaray':'گالاتاسرای','Fenerbahce':'فنرباغچه','Al Nassr':'النصر','Al Hilal':'الهلال','Inter Miami CF':'اینتر میامی'};
+
+/* ========= ابزارها ========= */
+const API='https://site.api.espn.com/apis/site/v2/sports/soccer/';
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fa=v=>String(v??'').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const tn=t=>esc(FA[t?.displayName]||t?.displayName||'نامشخص');
+const safeUrl=u=>/^https?:\/\//.test(u||'')?esc(u):'';
+const img=u=>safeUrl(u)?`<img class="logo-s" src="${safeUrl(u)}" alt="" loading="lazy">`:'<span>⚽</span>';
+const logoOf=t=>t?.logo||t?.logos?.[0]?.href;
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const ymd=d=>iso(d).replace(/-/g,'');
+const clock=d=>new Date(d).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
+const dayName=d=>new Date(d).toLocaleDateString('fa-IR',{weekday:'short',day:'numeric',month:'short'});
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+
+let lastError=null;
+async function get(url){
+ const c=new AbortController(),timer=setTimeout(()=>c.abort(),25000);
+ try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
+ catch(e){lastError={url,why:e.name==='AbortError'?'پاسخی در ۲۵ ثانیه نرسید (Timeout)':/^HTTP/.test(e.message)?'سرور خطا داد: '+e.message:'اتصال برقرار نشد یا مرورگر آن را مسدود کرد ('+e.message+')'};throw e}
+ finally{clearTimeout(timer)}
+}
+const loading='<div class="empty">⏳ در حال دریافت اطلاعات...</div>';
+const empty=t=>`<div class="box empty">${t}</div>`;
+const fail=()=>empty('دریافت اطلاعات ممکن نشد.<br>'+(lastError?`<small>علت: ${esc(lastError.why)}<br><a href="${esc(lastError.url)}" target="_blank" rel="noopener">آزمایش مستقیم منبع داده</a></small><br>`:'')+'<button class="btn" data-act="reload">تلاش دوباره</button>');
+
+/* ========= وضعیت برنامه ========= */
+let view={page:'home'},stack=[],token=0,date=iso(new Date()),favs=load('db_favs',[]),lastScores={};
+if(!Array.isArray(favs))favs=[];
+
+function go(next,keep=true){if(keep)stack.push(view);view=next;$('#search').value='';render();scrollTo(0,0)}
+function back(){view=stack.pop()||{page:'home'};render()}
+
+/* ========= مسابقات ========= */
+function parseEvent(e,lg){
+ const c=e.competitions?.[0]||{},list=c.competitors||[];
+ const h=list.find(x=>x.homeAway==='home')||list[0]||{},a=list.find(x=>x.homeAway==='away')||list[1]||{};
+ const s=(e.status||c.status||{}),state=s.type?.state||'pre';
+ let status=state==='post'?'پایان':state==='in'?(s.type?.name==='STATUS_HALFTIME'?'بین دو نیمه':fa(s.displayClock||'زنده')):'شروع نشده';
+ if(/POSTPONED/.test(s.type?.name))status='به تعویق افتاد';
+ if(/CANCEL/.test(s.type?.name))status='لغو شد';
+ const val=x=>x.score?.displayValue??x.score??'';
+ return {id:String(e.id),lg,date:e.date,state,status,h:h.team||{},a:a.team||{},hs:val(h),as:val(a),venue:c.venue?.fullName};
+}
+async function fetchDay(day){
+ // ESPN بازه تاریخ را قبول نمی‌کند؛ ماه کامل را می‌گیریم و روز موردنظر را جدا می‌کنیم
+ const d=new Date(day+'T12:00:00');
+ const months=[...new Set([-1,0,1].map(n=>ymd(addDays(d,n)).slice(0,6)))];
+ const keys=Object.keys(LEAGUES);
+ const res=await Promise.allSettled(keys.map(async k=>{
+  const parts=await Promise.all(months.map(m=>get(`${API}${k}/scoreboard?dates=${m}&limit=500`)));
+  return {events:parts.flatMap(p=>p.events||[])};
+ }));
+ if(res.every(r=>r.status==='rejected'))throw new Error('offline');
+ const out=[];
+ res.forEach((r,i)=>{if(r.status==='fulfilled')(r.value.events||[]).forEach(e=>{if(iso(new Date(e.date))===day)out.push(parseEvent(e,keys[i]))})});
+ return {matches:out.sort((x,y)=>new Date(x.date)-new Date(y.date)),partial:res.some(r=>r.status==='rejected')};
+}
+function matchRow(m){
+ const score=m.state==='pre'?clock(m.date):`${fa(m.hs)} - ${fa(m.as)}`;
+ const on=favs.includes(m.id);
+ return `<div class="m ${m.state==='in'?'live':''}" data-match="${esc(m.id)}" data-lg="${esc(m.lg)}">
+ <div class="t">${img(logoOf(m.h))}<span>${tn(m.h)}</span></div>
+ <div class="mid"><div class="sc">${score}</div><div class="st">${m.status}</div></div>
+ <div class="t away">${img(logoOf(m.a))}<span>${tn(m.a)}</span></div>
+ <button class="star ${on?'on':''}" data-fav="${esc(m.id)}" aria-label="علاقه‌مندی">${on?'★':'☆'}</button></div>`;
+}
+function groups(list){
+ return Object.keys(LEAGUES).map(k=>{const g=list.filter(m=>m.lg===k);return g.length?`<div class="box"><div class="lhead"><span>${LEAGUES[k]}</span><button data-league="${k}">جدول ‹</button></div>${g.map(matchRow).join('')}</div>`:''}).join('');
+}
+function manualBox(list){
+ return list.length?`<div class="box"><div class="lhead">📌 مسابقات ثبت‌شده در DARKball</div>${list.map(m=>`<div class="m"><div class="t"><span>${esc(m.home)}</span></div><div class="mid"><div class="sc">${esc(fa(m.score||m.time))}</div><div class="st">${esc(m.status)}</div></div><div class="t away"><span>${esc(m.away)}</span></div><span></span></div><div class="st" style="text-align:center;padding:5px">${esc(m.league)}</div>`).join('')}</div>`:'';
+}
+function notifyGoals(list){
+ list.forEach(m=>{
+  const s=m.hs+'-'+m.as,old=lastScores[m.id];
+  if(old&&old!==s&&m.state==='in'&&favs.includes(m.id)&&Number(m.hs)+Number(m.as)>old.split('-').reduce((x,y)=>x+Number(y),0)){
+   const t=$('#toast');t.innerHTML=`⚽ گل! ${tn(m.h)} ${esc(fa(m.hs))} - ${esc(fa(m.as))} ${tn(m.a)}`;t.style.display='block';
+   setTimeout(()=>t.style.display='none',7000);navigator.vibrate?.(300);
+  }
+  lastScores[m.id]=s;
+ });
+}
+async function pageMatches(id,mode,quiet){
+ const day=mode==='live'?iso(new Date()):date;
+ let head='';
+ if(mode==='home'){
+  const now=new Date();
+  head='<div class="row">'+[-3,-2,-1,0,1,2,3,4,5,6,7].map(n=>{const d=addDays(now,n),k=iso(d);return `<button class="chip ${k===date?'on':''}" data-date="${k}">${n===0?'امروز':n===-1?'دیروز':n===1?'فردا':dayName(d)}</button>`}).join('')+`</div><input type="date" class="search" id="pick" value="${date}" style="margin:0 0 10px">`;
+ }else head='<h2>🔴 مسابقات در حال برگزاری</h2>';
+ if(!quiet)app.innerHTML=head+loading;
+ const manual=MANUAL_MATCHES.filter(m=>mode==='home'&&m.date===day);
+ try{
+  let {matches,partial}=await fetchDay(day);
+  // بازی‌هایی که بعد از نیمه‌شب هنوز ادامه دارند
+  if(mode==='live'){const y=await fetchDay(iso(addDays(new Date(),-1)));matches=y.matches.concat(matches).filter(m=>m.state==='in')}
+  if(id!==token)return;
+  notifyGoals(matches);
+  const body=groups(matches)+manualBox(manual);
+  app.innerHTML=head+(partial?'<div class="st" style="margin-bottom:8px">⚠️ اطلاعات بعضی لیگ‌ها دریافت نشد.</div>':'')+(body||empty(mode==='live'?'الان در لیگ‌های تحت پوشش، مسابقه زنده‌ای نیست.':'برای این روز مسابقه‌ای پیدا نشد.'));
+ }catch{if(id===token&&!quiet)app.innerHTML=head+manualBox(manual)+fail()}
+ filter();
+}
+
+/* ========= جزئیات مسابقه ========= */
+const STATS={possessionPct:'مالکیت توپ (٪)',totalShots:'شوت',shotsOnTarget:'شوت در چارچوب',wonCorners:'کرنر',foulsCommitted:'خطا',offsides:'آفساید',yellowCards:'کارت زرد',redCards:'کارت قرمز',saves:'سیو دروازه‌بان',totalPasses:'پاس',accuratePasses:'پاس صحیح'};
+
+function eventsHtml(d){
+ const list=d.keyEvents||[];
+ const icon=t=>/own goal/i.test(t)?'⚽ گل به خودی':/penalty.*(miss|saved)/i.test(t)?'❌ پنالتی از دست رفت':/goal|penalty - scored/i.test(t)?'⚽ گل':/yellow/i.test(t)?'� کارت زرد':/red/i.test(t)?'� کارت قرمز':/substitution/i.test(t)?'🔁 تعویض':'';
+ const rows=list.map(e=>{const k=icon(e.type?.text||'');return k?`<div class="li"><b>${esc(fa(e.clock?.displayValue))}</b><div>${k} — ${esc(e.team?.displayName)}<div class="st">${esc((e.participants||[]).map(p=>p.athlete?.displayName).join('، ')||e.text)}</div></div></div>`:''}).join('');
+ return rows?`<div class="box">${rows}</div>`:empty('هنوز اتفاقی ثبت نشده است.');
+}
+function statsHtml(d,m){
+ const teams=d.boxscore?.teams||[];
+ const side=t=>teams.find(x=>String(x.team?.id)===String(t.id));
+ const H=side(m.h),A=side(m.a);
+ const find=(s,n)=>s?.statistics?.find(x=>x.name===n)?.displayValue;
+ const rows=Object.entries(STATS).map(([k,label])=>{const x=find(H,k),y=find(A,k);if(x==null||y==null)return'';const p=parseFloat(x)||0,q=parseFloat(y)||0;return `<div class="stat"><div><b>${esc(fa(x))}</b><span>${label}</span><b>${esc(fa(y))}</b></div><div class="bar"><i style="width:${p+q?p/(p+q)*100:50}%"></i></div></div>`}).join('');
+ return rows?`<div class="box">${rows}</div>`:empty('آمار این مسابقه هنوز منتشر نشده است.');
+}
+function lineupHtml(d){
+ const html=(d.rosters||[]).map(r=>{
+  const all=r.roster||[],start=all.filter(p=>p.starter);
+  if(!all.length)return'';
+  const nums=String(r.formation||'').split('-').map(Number).filter(n=>n>0);
+  let pitch='';
+  const ordered=[...start].sort((a,b)=>(+a.formationPlace||99)-(+b.formationPlace||99));
+  const player=p=>`<div class="dot"><b>${esc(fa(p.jersey))}</b>${esc(p.athlete?.shortName||p.athlete?.displayName)}</div>`;
+  // چینش خطوط بر اساس پست بازیکنان؛ اگر پست معلوم نبود فقط فهرست نشان داده می‌شود
+  const rank=p=>{const a=String(p.position?.abbreviation||'').toUpperCase();return /^G/.test(a)?0:/^(CD|CB|LB|RB|D|SW|LWB|RWB)/.test(a)?1:/^DM/.test(a)?2:/^(AM)/.test(a)?4:/^(CM|LM|RM|M)/.test(a)?3:/^(F|CF|ST|LF|RF|LW|RW|S)/.test(a)?5:-1};
+  if(ordered.length===11&&ordered.every(p=>rank(p)>=0)){
+   const sorted=[...ordered].sort((a,b)=>rank(a)-rank(b));
+   let lines;
+   if(nums.reduce((x,y)=>x+y,0)===10){let i=1;lines=[[sorted[0]],...nums.map(n=>sorted.slice(i,i+=n))]}
+   else lines=[0,1,2,3,4,5].map(n=>sorted.filter(p=>rank(p)===n)).filter(l=>l.length);
+   pitch=`<div class="pitch">${lines.map(l=>`<div class="line">${l.map(player).join('')}</div>`).join('')}</div>`;
+  }
+  const li=p=>`<div class="li"><b>${esc(fa(p.jersey))}</b><span>${esc(p.athlete?.displayName)}</span></div>`;
+  return `<div class="box"><div class="lhead"><span>${tn(r.team)}</span><span dir="ltr">${esc(r.formation||'')}</span></div>${pitch||start.map(li).join('')}<div class="lhead">ذخیره‌ها و سایر بازیکنان</div>${all.filter(p=>!p.starter).map(li).join('')}</div>`;
+ }).join('');
+ return html||empty('ترکیب هنوز اعلام نشده است. معمولاً نزدیک شروع بازی منتشر می‌شود.');
+}
+function infoHtml(d,m){
+ const rows=[['🏟 ورزشگاه',d.gameInfo?.venue?.fullName||m.venue],['👨‍⚖️ داور',d.gameInfo?.officials?.[0]?.displayName],['👥 تماشاگر',d.gameInfo?.attendance?fa(d.gameInfo.attendance):''],['🗓 زمان',dayName(m.date)+' - '+clock(m.date)]];
+ const h2h=(d.headToHeadGames?.[0]?.events||[]).slice(0,5).map(g=>`<div class="li"><span>${esc(dayName(g.gameDate))}</span><span dir="ltr">${esc(g.score)}</span><span>${esc(g.opponent?.displayName)}</span></div>`).join('');
+ return `<div class="box">${rows.filter(r=>r[1]).map(r=>`<div class="li"><span>${r[0]}:</span><span>${esc(r[1])}</span></div>`).join('')}</div>${h2h?`<h2>رودرروی ${tn(d.headToHeadGames[0].team)}</h2><div class="box">${h2h}</div>`:''}`;
+}
+async function pageMatch(id,quiet){
+ const v=view;
+ if(!quiet)app.innerHTML=loading;
+ try{
+  const d=await get(`${API}${v.lg}/summary?event=${encodeURIComponent(v.id)}`);
+  if(id!==token)return;
+  const comp=d.header?.competitions?.[0];if(!comp)throw new Error('data');
+  const m=parseEvent({id:v.id,date:comp.date,status:comp.status,competitions:[comp]},v.lg);
+  notifyGoals([m]);
+  const tab=v.tab||'events';
+  const content=tab==='stats'?statsHtml(d,m):tab==='lineup'?lineupHtml(d):tab==='info'?infoHtml(d,m):tab==='table'?'<div id="sub">'+loading+'</div>':tab==='news'?'<div id="sub">'+loading+'</div>':'<h2>اتفاقات</h2>'+eventsHtml(d)+'<h2>آمار بازی</h2>'+statsHtml(d,m);
+  const team=t=>`<button data-team="${esc(t.id)}" data-lg="${v.lg}">${img(logoOf(t))}${tn(t)}</button>`;
+  app.innerHTML=`<button class="chip" data-act="back">→ بازگشت</button>
+  <div class="box hero ${m.state==='in'?'live':''}" style="margin-top:10px"><div class="st">${LEAGUES[v.lg]}</div>
+  <div class="teams">${team(m.h)}<div><div class="sc">${m.state==='pre'?clock(m.date):esc(fa(m.hs))+' - '+esc(fa(m.as))}</div><div class="st">${m.status}</div></div>${team(m.a)}</div>
+  <button class="chip" data-fav="${esc(v.id)}">${favs.includes(v.id)?'★ دنبال می‌کنی':'☆ دنبال کردن'}</button></div>
+  <div class="row">${[['events','اتفاقات'],['stats','آمار'],['lineup','ترکیب'],['table','جدول'],['news','اخبار'],['info','اطلاعات']].map(t=>`<button class="chip ${t[0]===tab?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>${content}`;
+  if(tab==='news'){const h=await newsList(v.lg).catch(fail);if(id===token&&$('#sub'))$('#sub').innerHTML=h}
+  if(tab==='table'){const h=await tableHtml(v.lg).catch(fail);if(id===token&&$('#sub'))$('#sub').innerHTML=h}
+ }catch{if(id===token&&!quiet)app.innerHTML='<button class="chip" data-act="back">→ بازگشت</button>'+fail()}
+}
+
+/* ========= لیگ‌ها و تیم‌ها ========= */
+async function tableHtml(lg){
+ const d=await get(`https://site.api.espn.com/apis/v2/sports/soccer/${lg}/standings`);
+ const html=(d.children||[]).map(g=>{
+  const stat=(e,n)=>e.stats?.find(s=>s.name===n)?.value;
+  const rows=[...(g.standings?.entries||[])].sort((a,b)=>stat(a,'rank')-stat(b,'rank')).map((e,i)=>`<tr data-team="${esc(e.team?.id)}" data-lg="${lg}"><td>${fa(i+1)}</td><td class="name"><div>${img(logoOf(e.team))}${tn(e.team)}</div></td>${['gamesPlayed','wins','ties','losses','pointDifferential','points'].map(n=>`<td dir="ltr">${esc(fa(stat(e,n)??'-'))}</td>`).join('')}</tr>`).join('');
+  return rows?`<div class="box tblwrap">${d.children.length>1?`<div class="lhead">${esc(g.name)}</div>`:''}<table><tr><th>#</th><th>تیم</th><th>بازی</th><th>برد</th><th>مساوی</th><th>باخت</th><th>تفاضل</th><th>امتیاز</th></tr>${rows}</table></div>`:'';
+ }).join('');
+ return html||empty('جدول این رقابت در دسترس نیست.');
+}
+async function scorersHtml(lg){
+ const d=await get(`${API}${lg}/statistics`);
+ const html=(d.stats||[]).map(c=>`<h2>${/goal/i.test(c.name)?'⚽ برترین گلزنان':/assist/i.test(c.name)?'🎯 برترین پاس‌گل‌دهندگان':esc(c.displayName)}</h2><div class="box">${(c.leaders||[]).slice(0,20).map((p,i)=>`<div class="li"><b>${fa(i+1)}</b><span style="flex:1">${esc(p.athlete?.displayName)}<span class="st"> ${esc(p.athlete?.team?.displayName)}</span></span><b>${esc(fa(p.value))}</b></div>`).join('')}</div>`).join('');
+ return html||empty('آمار بازیکنان برای این لیگ در دسترس نیست.');
+}
+async function teamsHtml(lg){
+ const d=await get(`${API}${lg}/teams?limit=100`);
+ const list=d.sports?.[0]?.leagues?.[0]?.teams||[];
+ return list.length?`<div class="grid">${list.map(({team:t})=>`<button data-team="${esc(t.id)}" data-lg="${lg}">${img(logoOf(t))}${tn(t)}</button>`).join('')}</div>`:empty('فهرست تیم‌ها در دسترس نیست.');
+}
+function pageLeagues(){
+ app.innerHTML='<h2>🏆 لیگ‌ها و تیم‌ها</h2>'+Object.entries(LEAGUES).map(([k,n])=>`<button class="box pad item" style="display:block;width:100%;text-align:right" data-league="${k}">${n}</button>`).join('');
+}
+async function pageLeague(id){
+ const v=view,tab=v.tab||'table';
+ const head=`<button class="chip" data-act="back">→ بازگشت</button><h2>${LEAGUES[v.lg]}</h2><div class="row">${[['table','جدول'],['scorers','گلزنان'],['teams','تیم‌ها']].map(t=>`<button class="chip ${t[0]===tab?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+ app.innerHTML=head+loading;
+ const fn={table:tableHtml,scorers:scorersHtml,teams:teamsHtml}[tab];
+ const h=await fn(v.lg).catch(fail);
+ if(id===token){app.innerHTML=head+h;filter()}
+}
+let currentTeam=null;
+const myTeams=()=>{const l=load('db_teams',[]);return Array.isArray(l)?l:[]};
+const teamsBox=()=>{const l=myTeams().filter(t=>LEAGUES[t.lg]);return l.length?`<h2>❤️ تیم‌های من</h2><div class="grid" style="margin-bottom:14px">${l.map(t=>`<button data-team="${esc(t.id)}" data-lg="${esc(t.lg)}">${img(t.logo)}${tn(t)}</button>`).join('')}</div>`:''};
+async function pageTeam(id){
+ const v=view,base=`${API}${v.lg}/teams/${encodeURIComponent(v.id)}`;
+ app.innerHTML=loading;
+ const [past,next,roster]=await Promise.allSettled([get(base+'/schedule'),get(base+'/schedule?fixture=true'),get(base+'/roster')]);
+ if(id!==token)return;
+ const t=past.value?.team||roster.value?.team||next.value?.team;
+ currentTeam=t?{id:v.id,lg:v.lg,displayName:t.displayName,logo:logoOf(t)}:null;
+ const rows=r=>(r.value?.events||[]).map(e=>parseEvent({...e,status:e.competitions?.[0]?.status},v.lg));
+ const sec=(title,r,list)=>`<h2>${title}</h2>${r.status==='rejected'?fail():list.length?`<div class="box">${list.map(m=>`<div class="st" style="text-align:center;padding-top:8px">${dayName(m.date)}</div>${matchRow(m)}`).join('')}</div>`:empty('موردی ثبت نشده است.')}`;
+ const players=roster.value?.athletes||[];
+ app.innerHTML=`<button class="chip" data-act="back">→ بازگشت</button>${t?`<div class="box hero" style="margin-top:10px">${safeUrl(logoOf(t))?`<img src="${safeUrl(logoOf(t))}" alt="">`:''}<b>${tn(t)}</b><br><button class="chip" data-myteam="${esc(v.id)}">${myTeams().some(x=>x.id===v.id)?'★ تیم محبوب من':'☆ افزودن به تیم‌های محبوب'}</button></div>`:''}
+ ${sec('📅 بازی‌های آینده',next,rows(next).slice(0,8))}${sec('✅ آخرین نتایج',past,rows(past).filter(m=>m.state==='post').slice(-8).reverse())}
+ <h2>👥 بازیکنان</h2>${players.length?`<div class="box">${players.map(p=>`<div class="li"><b>${esc(fa(p.jersey||'-'))}</b><span style="flex:1">${esc(p.displayName)}</span><span class="st">${esc(p.position?.displayName)}</span></div>`).join('')}</div>`:empty('فهرست بازیکنان در دسترس نیست.')}`;
+}
+
+/* ========= اخبار و علاقه‌مندی ========= */
+const articlesHtml=d=>((d.articles||[]).map(a=>{const link=safeUrl(a.links?.web?.href),pic=safeUrl(a.images?.[0]?.url);return `<a class="box news item" ${link?`href="${link}"`:''} target="_blank" rel="noopener">${pic?`<img src="${pic}" alt="" loading="lazy">`:''}<div><h3>${esc(a.headline)}</h3><p>${esc(a.description)}</p></div></a>`}).join('')||empty('خبری پیدا نشد.'));
+const newsList=async lg=>articlesHtml(await get(`${API}${lg}/news?limit=30`));
+async function pageNews(id){
+ const lg=view.lg||'eng.1';
+ const head='<h2>📰 اخبار فوتبال (انگلیسی)</h2><div class="row">'+Object.entries(LEAGUES).map(([k,n])=>`<button class="chip ${k===lg?'on':''}" data-news="${k}">${n}</button>`).join('')+'</div>';
+ app.innerHTML=head+loading;
+ try{
+  const d=await get(`${API}${lg}/news?limit=30`);
+  if(id!==token)return;
+  app.innerHTML=head+articlesHtml(d);
+  filter();
+ }catch{if(id===token)app.innerHTML=head+fail()}
+}
+async function pageFav(id,quiet){
+ if(!favs.length){app.innerHTML=teamsBox()+'<h2>⭐ مسابقات من</h2>'+empty('با زدن ☆ کنار هر مسابقه، آن را اینجا ذخیره کن.<br>وقتی برنامه باز و در صفحه مسابقات یا همین صفحه هستی، گل‌ها اعلام می‌شوند.');return}
+ if(!quiet)app.innerHTML=loading;
+ const info=load('db_info',{});
+ const res=await Promise.all(favs.map(async f=>{const lg=info[f];if(!LEAGUES[lg])return null;try{const d=await get(`${API}${lg}/summary?event=${encodeURIComponent(f)}`),c=d.header.competitions[0];return parseEvent({id:f,date:c.date,status:c.status,competitions:[c]},lg)}catch{return null}}));
+ if(id!==token)return;
+ const ok=res.filter(Boolean);notifyGoals(ok);
+ app.innerHTML=teamsBox()+'<h2>⭐ مسابقات من</h2>'+(groups(ok)||fail());filter();
+}
+
+/* ========= تنظیمات و حساب کاربری (ذخیره در دیتابیس سرور با api.php) ========= */
+let authMode='register',user=null,serverState='loading',syncTimer=null;
+async function api(action,body){
+ let r,j;
+ try{
+  r=await fetch('api.php?action='+action,body?{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{credentials:'same-origin'});
+  j=await r.json();
+ }catch{throw new Error('سرور حساب کاربری در دسترس نیست.')}
+ if(!j.ok){const e=new Error(j.error||'خطای سرور');e.status=r.status;throw e}
+ return j;
+}
+const localData=()=>({favs:load('db_favs',[]),info:load('db_info',{}),teams:load('db_teams',[])});
+function applyData(d){
+ favs=Array.isArray(d?.favs)?d.favs.map(String):[];
+ save('db_favs',favs);save('db_info',d?.info&&!Array.isArray(d.info)?d.info:{});save('db_teams',Array.isArray(d?.teams)?d.teams:[]);
+}
+async function pushData(){
+ clearTimeout(syncTimer);syncTimer=null;
+ if(!user)return;
+ try{await api('save',{username:user.username,data:localData()})}
+ catch(e){if(e.status===401||e.status===409){forgetUser();if(view.page==='settings')render()}else syncTimer=setTimeout(pushData,15000)}
+}
+function sync(){if(user){save('db_pending',user.username);clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{await pushData();if(!syncTimer)save('db_pending',null)},600)}}
+function forgetUser(){user=null;clearTimeout(syncTimer);syncTimer=null;save('db_owner',null);save('db_pending',null);applyData({})}
+async function checkUser(){
+ serverState='loading';
+ try{
+  const j=await api('me');serverState='ok';user=j.user;
+  if(user){
+   if(load('db_pending',null)===user.username){await pushData()}else applyData(user.data);
+   save('db_owner',user.username);
+  }else if(load('db_owner',null))forgetUser();
+ }catch{serverState='off'}
+ if(['settings','fav'].includes(view.page))render();
+}
+const field=(name,label,type='text',auto='off',max=30)=>`<label class="field">${label}<input name="${name}" type="${type}" autocomplete="${auto}" maxlength="${max}" required></label>`;
+function accountHtml(){
+ if(serverState==='loading')return loading;
+ if(serverState==='off')return empty('سرور حساب کاربری در دسترس نیست.<br>فایل api.php باید روی هاست دارای PHP باشد.<br><button class="btn" data-act="retry-user">تلاش دوباره</button>');
+ if(user)return `<div class="box pad"><b>👤 ${esc(user.first)} ${esc(user.last)}</b><div class="st">نام کاربری: ${esc(user.username)}</div><button class="btn" data-act="logout">خروج</button> <button class="chip" data-act="delete">حذف حساب</button><div class="msg" id="msg" role="alert"></div></div>`;
+ const reg=authMode==='register';
+ return `<div class="row"><button class="chip ${reg?'on':''}" data-mode="register">ثبت‌نام</button><button class="chip ${reg?'':'on'}" data-mode="login">ورود</button></div>
+ <form class="box pad" id="auth" data-form="${authMode}" novalidate>${reg?field('first','نام','text','given-name')+field('last','نام خانوادگی','text','family-name'):''}${field('username','نام کاربری (انگلیسی)','text','username',20)}${field('pass',reg?'رمز عبور (۸ تا ۳۰ کاراکتر)':'رمز عبور','password',reg?'new-password':'current-password',31)}${reg?field('pass2','تکرار رمز عبور','password','new-password',31):''}<button class="btn" type="submit">${reg?'ثبت‌نام':'ورود'}</button><div class="msg" id="msg" role="alert"></div></form>`;
+}
+function pageSettings(){
+ const light=document.documentElement.dataset.theme==='light';
+ app.innerHTML=`<h2>⚙️ تنظیمات</h2><div class="box pad"><div style="margin-bottom:10px">رنگ برنامه</div><button class="chip ${light?'on':''}" data-theme-set="light">☀️ سفید</button> <button class="chip ${light?'':'on'}" data-theme-set="dark">🌙 تاریک</button></div><h2>حساب کاربری</h2>${accountHtml()}`;
+}
+async function accountAction(action){
+ try{
+  if(action==='logout'&&syncTimer){await pushData();if(syncTimer)throw new Error('علاقه‌مندی‌ها هنوز ذخیره نشده‌اند. دوباره تلاش کن.')}
+  await api(action,{});forgetUser();render();
+ }catch(e){if($('#msg'))$('#msg').textContent=e.message}
+}
+function setTheme(t){
+ if(t==='light')document.documentElement.dataset.theme='light';else delete document.documentElement.dataset.theme;
+ document.querySelector('meta[name="theme-color"]').content=t==='light'?'#f3f4f7':'#0b0d12';
+ save('db_theme',t);
+}
+setTheme(load('db_theme','dark'));
+document.addEventListener('submit',async e=>{
+ if(e.target.id!=='auth')return;
+ e.preventDefault();
+ const form=e.target,body=Object.fromEntries(new FormData(form)),mode=form.dataset.form;
+ const say=t=>form.querySelector('.msg').textContent=t;
+ if(mode==='register'){
+  if(!body.first.trim()||!body.last.trim())return say('نام و نام خانوادگی را وارد کن.');
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(body.username.trim()))return say('نام کاربری: ۳ تا ۲۰ حرف انگلیسی، عدد یا _');
+  const n=[...body.pass].length;
+  if(n<8||n>30)return say('رمز عبور باید بین ۸ تا ۳۰ کاراکتر باشد.');
+  if(body.pass!==body.pass2)return say('رمز عبور و تکرار آن یکسان نیستند.');
+ }
+ const btn=form.querySelector('[type=submit]');btn.disabled=true;say('');
+ try{
+  const guest=localData();
+  user=(await api(mode,body)).user;
+  // علاقه‌مندی‌های قبل از ورود با اطلاعات حساب ترکیب می‌شوند
+  const d=user.data||{};
+  applyData({favs:[...new Set([...(d.favs||[]),...guest.favs])],info:{...guest.info,...d.info},teams:[...new Map([...guest.teams,...(d.teams||[])].map(t=>[t.lg+t.id,t])).values()]});
+  save('db_owner',user.username);sync();
+  if(view.page==='settings')render();
+ }catch(err){say(err.message)}
+ finally{btn.disabled=false}
+});
+
+/* ========= مسیریابی و رویدادها ========= */
+function render(quiet=false){
+ const id=++token,p=view.page;
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===p));
+ if(p==='home'||p==='live')return pageMatches(id,p,quiet);
+ if(p==='match')return pageMatch(id,quiet);
+ if(p==='fav')return pageFav(id,quiet);
+ ({settings:pageSettings,leagues:pageLeagues,league:pageLeague,team:pageTeam,news:pageNews})[p](id);
+}
+function filter(){
+ const q=$('#search').value.trim().toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک');
+ document.querySelectorAll('#app .m,#app .grid button,#app .item,#app tr[data-team]').forEach(el=>{
+  const extra=el.closest('.box')?.querySelector('.lhead')?.textContent||'';
+  const eng=[...el.querySelectorAll('.t span')].map(s=>Object.keys(FA).find(k=>FA[k]===s.textContent)||'').join(' ');
+  el.style.display=(el.textContent+' '+extra+' '+eng).toLowerCase().includes(q)?'':'none';
+ });
+}
+$('#search').addEventListener('input',filter);
+$('#refresh').addEventListener('click',()=>render());
+document.addEventListener('change',e=>{if(e.target.id==='pick'&&e.target.value){date=e.target.value;render()}});
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-myteam],[data-fav],[data-go],[data-theme-set],[data-mode],[data-act],[data-date],[data-tab],[data-news],[data-match],[data-team],[data-league]');
+ if(!el)return;
+ const x=el.dataset;
+ if(x.myteam){if(!currentTeam)return;const l=myTeams(),on=l.some(t=>t.id===x.myteam&&t.lg===currentTeam.lg);save('db_teams',on?l.filter(t=>!(t.id===x.myteam&&t.lg===currentTeam.lg)):[...l,currentTeam]);el.textContent=on?'☆ افزودن به تیم‌های محبوب':'★ تیم محبوب من';sync()}
+ else if(x.fav){
+  const lg=el.closest('[data-match]')?.dataset.lg||view.lg,info=load('db_info',{});
+  favs=favs.includes(x.fav)?favs.filter(f=>f!==x.fav):[...favs,x.fav];
+  info[x.fav]=lg;save('db_favs',favs);save('db_info',info);sync();
+  const on=favs.includes(x.fav);
+  el.textContent=el.classList.contains('star')?(on?'★':'☆'):(on?'★ دنبال می‌کنی':'☆ دنبال کردن');
+  if(el.classList.contains('star'))el.classList.toggle('on',on);
+  if(view.page==='fav')render();
+ }
+ else if(x.go){stack=[];go({page:x.go},false)}
+ else if(x.mode){authMode=x.mode;render()}
+ else if(x.themeSet){setTheme(x.themeSet);render()}
+ else if(x.act==='logout')accountAction('logout');
+ else if(x.act==='delete'){if(confirm('حساب و اطلاعاتش برای همیشه حذف شود؟'))accountAction('delete')}
+ else if(x.act==='retry-user'){checkUser();render()}
+ else if(x.act==='back')back();
+ else if(x.act==='reload')render();
+ else if(x.date){date=x.date;render()}
+ else if(x.tab){view.tab=x.tab;render()}
+ else if(x.news){view.lg=x.news;render()}
+ else if(x.match)go({page:'match',id:x.match,lg:x.lg});
+ else if(x.team)go({page:'team',id:x.team,lg:x.lg});
+ else if(x.league)go({page:'league',lg:x.league});
+});
+/* بروزرسانی خودکار هر ۳۰ ثانیه */
+setInterval(()=>{if(!document.hidden&&['home','live','match','fav'].includes(view.page)&&!$('#search').value&&document.activeElement?.id!=='pick')render(true)},30000);
+// پاک کردن حساب محلی نسخه قبلی
+try{localStorage.removeItem('db_user');localStorage.removeItem('db_login')}catch{}
+render();
+checkUser();
+</script>
+</body>
+  </html>
