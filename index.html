@@ -63,7 +63,7 @@ tr[data-team]{cursor:pointer}
 .dot b{display:flex;width:30px;height:30px;border-radius:50%;background:#fff;color:#111;align-items:center;justify-content:center;margin:auto auto 4px}
 .li{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;align-items:center}
 .li b{min-width:34px;color:var(--accent)}
-.news{display:flex;gap:11px;padding:11px;text-decoration:none;color:var(--text);direction:ltr;text-align:left}
+.news{display:flex;gap:11px;padding:11px;text-decoration:none;color:var(--text)}
 .news img{width:100px;height:72px;object-fit:cover;border-radius:9px;flex:none}
 .news h3{font-size:13px;line-height:1.5}
 .news p{font-size:11px;color:var(--muted);margin-top:5px}
@@ -77,6 +77,13 @@ tr[data-team]{cursor:pointer}
 .field{display:block;margin-bottom:12px;font-size:12px;color:var(--muted)}
 .field input{display:block;width:100%;margin-top:5px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px}
 .msg{color:var(--live);font-size:12px;min-height:20px;margin-top:6px}
+.news-text{flex:1;min-width:0}
+.news img{width:118px;height:84px;align-self:center}
+.news{width:100%;border:0;text-align:right}
+.news{background:var(--card)}
+.article>img{display:block;width:100%;max-height:300px;object-fit:cover}
+.article h2{line-height:1.8;margin-top:0}
+.article p{line-height:2.2;margin:14px 0;text-align:justify}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 </style>
 <script>try{if(JSON.parse(localStorage.getItem('db_theme'))==='light')document.documentElement.dataset.theme='light'}catch{}</script>
@@ -87,11 +94,11 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
   <div class="logo"><b>DARK</b>ball ⚽</div>
   <div><button class="icon" data-go="settings" aria-label="تنظیمات">⚙️</button> <button class="icon" id="refresh" aria-label="بروزرسانی">🔄</button></div>
  </div>
- <input class="search" id="search" type="search" placeholder="جستجوی تیم یا لیگ...">
+ <input class="search" id="search" type="search" placeholder="جستجوی تیم، لیگ یا خبر...">
 </div></header>
 
 <main class="wrap" id="app"></main>
-<footer>DARKball © 2026 — منبع نتایج و اخبار: <bdi>ESPN</bdi></footer>
+<footer>DARKball © 2026 — منبع نتایج: <bdi>ESPN</bdi> — نسخه ۱۰</footer>
 
 <nav class="bottom" id="nav">
  <button data-go="home">🏠<br>مسابقات</button>
@@ -142,22 +149,24 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 
 let lastError=null;
+function withTimeout(promise,ms){
+ let timer;
+ return Promise.race([promise,new Promise((ok,no)=>{timer=setTimeout(()=>{const e=new Error('timeout');e.name='AbortError';no(e)},ms)})]).finally(()=>clearTimeout(timer));
+}
 async function get(url){
- const c=new AbortController(),timer=setTimeout(()=>c.abort(),25000);
- try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
+ try{return await withTimeout(fetch(url).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}),25000)}
  catch(e){lastError={url,why:e.name==='AbortError'?'پاسخی در ۲۵ ثانیه نرسید (Timeout)':/^HTTP/.test(e.message)?'سرور خطا داد: '+e.message:'اتصال برقرار نشد یا مرورگر آن را مسدود کرد ('+e.message+')'};throw e}
- finally{clearTimeout(timer)}
 }
 const loading='<div class="empty">⏳ در حال دریافت اطلاعات...</div>';
 const empty=t=>`<div class="box empty">${t}</div>`;
-const fail=()=>empty('دریافت اطلاعات ممکن نشد.<br>'+(lastError?`<small>علت: ${esc(lastError.why)}<br><a href="${esc(lastError.url)}" target="_blank" rel="noopener">آزمایش مستقیم منبع داده</a></small><br>`:'')+'<button class="btn" data-act="reload">تلاش دوباره</button>');
+const fail=()=>empty('دریافت اطلاعات ممکن نشد.<br>'+(lastError?`<small>علت: ${esc(lastError.why)}</small><br>`:'')+'<button class="btn" data-act="reload">تلاش دوباره</button>');
 
 /* ========= وضعیت برنامه ========= */
 let view={page:'home'},stack=[],token=0,date=iso(new Date()),favs=load('db_favs',[]),lastScores={};
 if(!Array.isArray(favs))favs=[];
 
-function go(next,keep=true){if(keep)stack.push(view);view=next;$('#search').value='';render();scrollTo(0,0)}
-function back(){view=stack.pop()||{page:'home'};render()}
+function go(next,keep=true){if(keep){view.scroll=scrollY;stack.push(view)}view=next;$('#search').value='';render();scrollTo(0,0)}
+function back(){view=stack.pop()||{page:'home'};render();if(view.page==='news')scrollTo(0,view.scroll||0)}
 
 /* ========= مسابقات ========= */
 function parseEvent(e,lg){
@@ -235,7 +244,7 @@ const STATS={possessionPct:'مالکیت توپ (٪)',totalShots:'شوت',shotsO
 
 function eventsHtml(d){
  const list=d.keyEvents||[];
- const icon=t=>/own goal/i.test(t)?'⚽ گل به خودی':/penalty.*(miss|saved)/i.test(t)?'❌ پنالتی از دست رفت':/goal|penalty - scored/i.test(t)?'⚽ گل':/yellow/i.test(t)?'� کارت زرد':/red/i.test(t)?'� کارت قرمز':/substitution/i.test(t)?'🔁 تعویض':'';
+ const icon=t=>/own goal/i.test(t)?'⚽ گل به خودی':/penalty.*(miss|saved)/i.test(t)?'❌ پنالتی از دست رفت':/goal|penalty - scored/i.test(t)?'⚽ گل':/yellow/i.test(t)?'🟨 کارت زرد':/red/i.test(t)?'🟥 کارت قرمز':/substitution/i.test(t)?'🔁 تعویض':'';
  const rows=list.map(e=>{const k=icon(e.type?.text||'');return k?`<div class="li"><b>${esc(fa(e.clock?.displayValue))}</b><div>${k} — ${esc(faTeam(e.team?.displayName))}<div class="st">${esc((e.participants||[]).map(p=>p.athlete?.displayName).join('، ')||e.text)}</div></div></div>`:''}).join('');
  return rows?`<div class="box">${rows}</div>`:empty('هنوز اتفاقی ثبت نشده است.');
 }
@@ -291,7 +300,7 @@ async function pageMatch(id,quiet){
   <div class="teams">${team(m.h)}<div><div class="sc">${m.state==='pre'?clock(m.date):esc(fa(m.hs))+' - '+esc(fa(m.as))}</div><div class="st">${m.status}</div></div>${team(m.a)}</div>
   <button class="chip" data-fav="${esc(v.id)}">${favs.includes(v.id)?'★ دنبال می‌کنی':'☆ دنبال کردن'}</button></div>
   <div class="row">${[['events','اتفاقات'],['stats','آمار'],['lineup','ترکیب'],['table','جدول'],['news','اخبار'],['info','اطلاعات']].map(t=>`<button class="chip ${t[0]===tab?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>${content}`;
-  if(tab==='news'){const h=await newsList(v.lg).catch(fail);if(id===token&&$('#sub'))$('#sub').innerHTML=h}
+  if(tab==='news'&&$('#sub'))showNews(id,$('#sub'))
   if(tab==='table'){const h=await tableHtml(v.lg).catch(fail);if(id===token&&$('#sub'))$('#sub').innerHTML=h}
  }catch{if(id===token&&!quiet)app.innerHTML='<button class="chip" data-act="back">→ بازگشت</button>'+fail()}
 }
@@ -346,19 +355,75 @@ async function pageTeam(id){
 }
 
 /* ========= اخبار و علاقه‌مندی ========= */
-const articlesHtml=d=>((d.articles||[]).map(a=>{const link=safeUrl(a.links?.web?.href),pic=safeUrl(a.images?.[0]?.url);return `<a class="box news item" ${link?`href="${link}"`:''} target="_blank" rel="noopener">${pic?`<img src="${pic}" alt="" loading="lazy">`:''}<div><h3>${esc(a.headline)}</h3><p>${esc(a.description)}</p></div></a>`}).join('')||empty('خبری پیدا نشد.'));
-const newsList=async lg=>articlesHtml(await get(`${API}${lg}/news?limit=30`));
-async function pageNews(id){
- const lg=view.lg||'eng.1';
- const head='<h2>📰 اخبار فوتبال (متن خبرها انگلیسی است)</h2><div class="row">'+Object.entries(LEAGUES).map(([k,n])=>`<button class="chip ${k===lg?'on':''}" data-news="${k}">${n}</button>`).join('')+'</div>';
- app.innerHTML=head+loading;
- try{
-  const d=await get(`${API}${lg}/news?limit=30`);
-  if(id!==token)return;
-  app.innerHTML=head+articlesHtml(d);
-  filter();
- }catch{if(id===token)app.innerHTML=head+fail()}
+const ago=t=>{const m=Math.max(0,Math.floor((Date.now()-t*1000)/60000));return m<1?'همین حالا':m<60?fa(m)+' دقیقه قبل':m<1440?fa(Math.floor(m/60))+' ساعت قبل':fa(Math.floor(m/1440))+' روز قبل'};
+// همه خبرهای ورزشی (فوتبال، فوتسال، والیبال و ...) در یک فهرست
+const RSS=[
+ {name:'ورزش سه',url:'https://www.varzesh3.com/rss/all'},
+ {name:'خبرورزشی',url:'https://www.khabarvarzeshi.com/rss'}
+];
+// متن خبر بدون اجرای کدهای داخل آن خوانده می‌شود
+const parseHtml=h=>new DOMParser().parseFromString(String(h||''),'text/html');
+function plainText(h){
+ const doc=parseHtml(h);doc.querySelectorAll('script,style').forEach(x=>x.remove());
+ return doc.body.textContent.replace(/\s+/g,' ').trim();
 }
+function newsItem(title,link,desc,image,date,content){
+ const doc=parseHtml(desc);doc.querySelectorAll('script,style').forEach(x=>x.remove());
+ const text=doc.body.textContent.replace(/\s+/g,' ').trim(),t=Date.parse(date);
+ return {title:parseHtml(title).body.textContent.trim(),link:String(link||'').trim().replace(/^http:/,'https:'),summary:text.length>180?text.slice(0,180)+'…':text,full:[text,plainText(content)].sort((a,b)=>b.length-a.length)[0],image:image||doc.querySelector('img')?.getAttribute('src'),time:t?t/1000:null};
+}
+async function directFeed(url){
+ const body=await withTimeout(fetch(url).then(r=>{if(!r.ok)throw new Error('news');return r.text()}),8000);
+ const x=new DOMParser().parseFromString(body,'text/xml');
+ return [...x.querySelectorAll('item')].map(i=>{const v=n=>i.querySelector(n)?.textContent||'';return newsItem(v('title'),v('link'),v('description'),i.querySelector('enclosure')?.getAttribute('url'),v('pubDate'),i.getElementsByTagName('content:encoded')[0]?.textContent)});
+}
+async function serviceFeed(url){
+ const r=await get('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url));
+ if(r.status!=='ok')throw new Error('news');
+ // زمان در پاسخ این سرویس به وقت جهانی است
+ return (r.items||[]).map(a=>newsItem(a.title,a.link,a.description,a.enclosure?.link||a.thumbnail,String(a.pubDate||'').replace(' ','T')+'Z',a.content));
+}
+let newsCache=load('db_news',null),newsError='',newsFresh=false,newsJob=null;
+if(!Array.isArray(newsCache?.items))newsCache=null;
+async function oneSource(src){
+ let items=await directFeed(src.url).catch(()=>[]);
+ if(!items.length)items=await serviceFeed(src.url);
+ items=items.filter(a=>a.title&&safeUrl(a.link)).slice(0,30);
+ if(!items.length)throw new Error('empty');
+ return items.map(a=>({...a,source:src.name}));
+}
+function fetchNews(){
+ return newsJob||=(async()=>{
+  lastError=null;
+  const res=await Promise.allSettled(RSS.map(oneSource));
+  const items=res.flatMap(r=>r.value||[]).sort((a,b)=>(b.time||0)-(a.time||0));
+  if(!items.length){newsError=lastError?lastError.why:'سرویس دریافت خبر، خبری برنگرداند.';throw new Error('news')}
+  newsCache={at:Date.now(),items};newsFresh=true;save('db_news',newsCache);
+ })().finally(()=>newsJob=null);
+}
+const newsStale=()=>!newsFresh||Date.now()-newsCache.at>60000;
+function newsHtml(){
+ return newsCache.items.map((a,n)=>{const pic=safeUrl(a.image);return `<button class="box news item" data-article="${n}"><div class="news-text"><h3>${esc(a.title)}</h3><p>${esc(a.summary)}</p><p>${a.time?ago(a.time)+' | ':''}منبع: ${esc(a.source)}</p></div>${pic?`<img src="${pic}" alt="" loading="lazy">`:''}</button>`}).join('');
+}
+const newsFail=()=>empty(`دریافت خبر فارسی ممکن نشد.<br><small>علت: ${esc(newsError)}</small><br><button class="btn" data-act="reload">تلاش دوباره</button>`);
+// اول خبرهای ذخیره‌شده فوراً نمایش داده می‌شوند، بعد خبرهای تازه جایگزین می‌شوند
+async function showNews(id,box,quiet){
+ const paint=note=>{if(id===token&&box.isConnected){box.innerHTML=(note?`<div class="st" style="margin-bottom:8px">${note}</div>`:'')+newsHtml();filter()}};
+ const stale=!newsCache||newsStale();
+ if(newsCache){if(!quiet)paint(stale?'⏳ در حال دریافت خبرهای تازه...':'')}else box.innerHTML=loading;
+ if(!stale)return;
+ try{await fetchNews();const y=scrollY;paint('');if(quiet)scrollTo(0,y)}
+ catch{if(newsCache)paint('⚠️ خبر تازه دریافت نشد؛ خبرهای ذخیره‌شده نمایش داده می‌شوند.');else if(id===token&&box.isConnected)box.innerHTML=newsFail()}
+}
+function pageNews(id,quiet){
+ if(!quiet||!$('#newsbox'))app.innerHTML='<h2>📰 همه خبرهای ورزشی</h2><div id="newsbox"></div>';
+ showNews(id,$('#newsbox'),quiet);
+}
+function pageArticle(){
+ const a=view.article,pic=safeUrl(a.image);
+ app.innerHTML=`<button class="chip" data-act="back">→ بازگشت</button><article class="box article" style="margin-top:10px">${pic?`<img src="${pic}" alt="">`:''}<div class="pad"><h2>${esc(a.title)}</h2><div class="st">${a.time?ago(a.time)+' | ':''}منبع: ${esc(a.source)}</div><p>${esc(a.full||'منبع برای این خبر توضیحی نفرستاده است.')}</p></div></article>`;
+}
+
 async function pageFav(id,quiet){
  if(!favs.length){app.innerHTML=teamsBox()+'<h2>⭐ مسابقات من</h2>'+empty('با زدن ☆ کنار هر مسابقه، آن را اینجا ذخیره کن.<br>وقتی برنامه باز و در صفحه مسابقات یا همین صفحه هستی، گل‌ها اعلام می‌شوند.');return}
  if(!quiet)app.innerHTML=loading;
@@ -461,7 +526,8 @@ function render(quiet=false){
  if(p==='home'||p==='live')return pageMatches(id,p,quiet);
  if(p==='match')return pageMatch(id,quiet);
  if(p==='fav')return pageFav(id,quiet);
- ({settings:pageSettings,leagues:pageLeagues,league:pageLeague,team:pageTeam,news:pageNews})[p](id);
+ if(p==='news')return pageNews(id,quiet);
+ ({settings:pageSettings,leagues:pageLeagues,league:pageLeague,team:pageTeam,article:pageArticle})[p](id);
 }
 function filter(){
  const q=$('#search').value.trim().toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک');
@@ -471,11 +537,12 @@ function filter(){
   el.style.display=(el.textContent+' '+extra+' '+eng).toLowerCase().includes(q)?'':'none';
  });
 }
+window.addEventListener('popstate',()=>{if(view.page==='article')back()});
 $('#search').addEventListener('input',filter);
-$('#refresh').addEventListener('click',()=>render());
+$('#refresh').addEventListener('click',()=>{newsFresh=false;render()});
 document.addEventListener('change',e=>{if(e.target.id==='pick'&&e.target.value){date=e.target.value;render()}});
 document.addEventListener('click',e=>{
- const el=e.target.closest('[data-myteam],[data-fav],[data-go],[data-theme-set],[data-mode],[data-act],[data-date],[data-tab],[data-news],[data-match],[data-team],[data-league]');
+ const el=e.target.closest('[data-article],[data-myteam],[data-fav],[data-go],[data-theme-set],[data-mode],[data-act],[data-date],[data-tab],[data-match],[data-team],[data-league]');
  if(!el)return;
  const x=el.dataset;
  if(x.myteam){if(!currentTeam)return;const l=myTeams(),on=l.some(t=>t.id===x.myteam&&t.lg===currentTeam.lg);save('db_teams',on?l.filter(t=>!(t.id===x.myteam&&t.lg===currentTeam.lg)):[...l,currentTeam]);el.textContent=on?'☆ افزودن به تیم‌های محبوب':'★ تیم محبوب من';sync()}
@@ -494,17 +561,17 @@ document.addEventListener('click',e=>{
  else if(x.act==='logout')accountAction('logout');
  else if(x.act==='delete'){if(confirm('حساب و اطلاعاتش برای همیشه حذف شود؟'))accountAction('delete')}
  else if(x.act==='retry-user'){checkUser();render()}
- else if(x.act==='back')back();
+ else if(x.act==='back'){if(view.page==='article'&&history.state?.article)history.back();else back()}
  else if(x.act==='reload')render();
  else if(x.date){date=x.date;render()}
  else if(x.tab){view.tab=x.tab;render()}
- else if(x.news){view.lg=x.news;render()}
+ else if(x.article){const a=newsCache?.items[+x.article];if(a){go({page:'article',article:a});try{history.pushState({article:1},'')}catch{}}}
  else if(x.match)go({page:'match',id:x.match,lg:x.lg});
  else if(x.team)go({page:'team',id:x.team,lg:x.lg});
  else if(x.league)go({page:'league',lg:x.league});
 });
 /* بروزرسانی خودکار هر ۳۰ ثانیه */
-setInterval(()=>{if(!document.hidden&&['home','live','match','fav'].includes(view.page)&&!$('#search').value&&document.activeElement?.id!=='pick')render(true)},30000);
+setInterval(()=>{if(!document.hidden&&['home','live','match','fav','news'].includes(view.page)&&!$('#search').value&&document.activeElement?.id!=='pick')render(true)},30000);
 // پاک کردن حساب محلی نسخه قبلی
 try{localStorage.removeItem('db_user');localStorage.removeItem('db_login')}catch{}
 render();
