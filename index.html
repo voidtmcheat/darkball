@@ -91,7 +91,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 </div></header>
 
 <main class="wrap" id="app"></main>
-<footer>DARKball © 2026 — منبع نتایج و اخبار: ESPN</footer>
+<footer>DARKball © 2026 — منبع نتایج و اخبار: <bdi>ESPN</bdi></footer>
 
 <nav class="bottom" id="nav">
  <button data-go="home">🏠<br>مسابقات</button>
@@ -114,12 +114,15 @@ const MANUAL_MATCHES=[];
 const LEAGUES={
  'eng.1':'🏴󠁧󠁢󠁥󠁮󠁧󠁿 لیگ برتر انگلیس','esp.1':'🇪🇸 لالیگا','ita.1':'🇮🇹 سری آ','ger.1':'🇩🇪 بوندسلیگا','fra.1':'🇫🇷 لیگ ۱ فرانسه',
  'uefa.champions':'🏆 لیگ قهرمانان اروپا','uefa.europa':'🥈 لیگ اروپا','ned.1':'🇳🇱 لیگ هلند','por.1':'🇵🇹 لیگ پرتغال',
- 'tur.1':'🇹🇷 لیگ ترکیه','ksa.1':'🇸🇦 لیگ عربستان','usa.1':'🇺🇸 MLS'
+ 'tur.1':'🇹🇷 لیگ ترکیه','ksa.1':'🇸🇦 لیگ عربستان','usa.1':'🇺🇸 لیگ آمریکا'
 };
 
-const FA={'Real Madrid':'رئال مادرید','Barcelona':'بارسلونا','Atlético Madrid':'اتلتیکو مادرید','Manchester United':'منچستریونایتد','Manchester City':'منچسترسیتی','Liverpool':'لیورپول','Chelsea':'چلسی','Arsenal':'آرسنال','Tottenham Hotspur':'تاتنهام','Newcastle United':'نیوکاسل','Aston Villa':'استون ویلا','Bayern Munich':'بایرن مونیخ','Borussia Dortmund':'دورتموند','Bayer Leverkusen':'بایرلورکوزن','Juventus':'یوونتوس','Internazionale':'اینتر','AC Milan':'میلان','Napoli':'ناپولی','AS Roma':'رم','Paris Saint-Germain':'پاری‌سن‌ژرمن','Marseille':'مارسی','Benfica':'بنفیکا','FC Porto':'پورتو','Ajax Amsterdam':'آژاکس','Galatasaray':'گالاتاسرای','Fenerbahce':'فنرباغچه','Al Nassr':'النصر','Al Hilal':'الهلال','Inter Miami CF':'اینتر میامی'};
+const FA={'Real Madrid':'رئال مادرید','Barcelona':'بارسلونا','Atlético Madrid':'اتلتیکو مادرید','Manchester United':'منچستریونایتد','Manchester City':'منچسترسیتی','Liverpool':'لیورپول','Chelsea':'چلسی','Arsenal':'آرسنال','Tottenham Hotspur':'تاتنهام','Newcastle United':'نیوکاسل','Aston Villa':'استون ویلا','Bayern Munich':'بایرن مونیخ','Borussia Dortmund':'دورتموند','Bayer Leverkusen':'بایرلورکوزن','Juventus':'یوونتوس','Internazionale':'اینتر','AC Milan':'میلان','Napoli':'ناپولی','AS Roma':'رم','Paris Saint-Germain':'پاری‌سن‌ژرمن','Marseille':'مارسی','Benfica':'بنفیکا','FC Porto':'پورتو','Ajax Amsterdam':'آژاکس','Galatasaray':'گالاتاسرای','Fenerbahce':'فنرباغچه','Al Nassr':'النصر','Al Hilal':'الهلال','Inter Miami CF':'اینتر میامی',
+'Brighton & Hove Albion':'برایتون','West Ham United':'وستهم','Everton':'اورتون','Fulham':'فولام','Brentford':'برنتفورد','Crystal Palace':'کریستال پالاس','Wolverhampton Wanderers':'ولورهمپتون','Nottingham Forest':'ناتینگهام فارست','AFC Bournemouth':'بورنموث','Leeds United':'لیدز یونایتد','Sunderland':'ساندرلند','Burnley':'برنلی','Coventry City':'کاونتری سیتی','Ipswich Town':'ایپسویچ','Hull City':'هال سیتی','Leicester City':'لسترسیتی','Southampton':'ساوتهمپتون','Athletic Club':'اتلتیک بیلبائو','Real Sociedad':'رئال سوسیداد','Real Betis':'رئال بتیس','Sevilla':'سویا','Valencia':'والنسیا','Villarreal':'ویارئال','Celta Vigo':'سلتاویگو','Osasuna':'اوساسونا','Getafe':'ختافه','Girona':'خیرونا','Rayo Vallecano':'رایو وایکانو','Mallorca':'مایورکا','Alavés':'آلاوس','Espanyol':'اسپانیول','Levante':'لوانته','Elche':'الچه','Real Oviedo':'رئال اویدو','Deportivo La Coruña':'دپورتیوو لاکرونیا','Málaga':'مالاگا','Racing Santander':'راسینگ سانتاندر','Atalanta':'آتالانتا','Lazio':'لاتزیو','Fiorentina':'فیورنتینا','Torino':'تورینو','Bologna':'بولونیا','Genoa':'جنوا','Udinese':'اودینزه','Sassuolo':'ساسولو','Cagliari':'کالیاری','Parma':'پارما','Como':'کومو','Hellas Verona':'ورونا','Lecce':'لچه','Cremonese':'کرمونزه','Pisa':'پیزا','Venezia':'ونتزیا','Monza':'مونتزا','Frosinone':'فروزینونه','RB Leipzig':'لایپزیش','Eintracht Frankfurt':'آینتراخت فرانکفورت','VfB Stuttgart':'اشتوتگارت','VfL Wolfsburg':'ولفسبورگ','Borussia Mönchengladbach':'مونشن‌گلادباخ','SC Freiburg':'فرایبورگ','TSG Hoffenheim':'هوفنهایم','Werder Bremen':'وردربرمن','Mainz':'ماینتس','FC Augsburg':'آگسبورگ','1. FC Union Berlin':'اونیون برلین','FC Cologne':'کلن','Hamburg SV':'هامبورگ','St. Pauli':'سن پائولی','1. FC Heidenheim 1846':'هایدنهایم','Schalke 04':'شالکه','Lyon':'لیون','AS Monaco':'موناکو','Lille':'لیل','Nice':'نیس','Lens':'لانس','Stade Rennais':'رن','Strasbourg':'استراسبورگ','Toulouse':'تولوز','Nantes':'نانت','Brest':'برست','Auxerre':'اوسر','Angers':'آنژه','Le Havre AC':'لوآور','Metz':'متز','Lorient':'لوریان','Paris FC':'پاریس اف‌سی','Troyes':'تروا','Le Mans':'لومان','PSV Eindhoven':'آیندهوون','Feyenoord Rotterdam':'فاینورد','AZ Alkmaar':'آلکمار','FC Twente':'توئنته','FC Utrecht':'اوترخت','Sporting CP':'اسپورتینگ لیسبون','Braga':'براگا','Besiktas':'بشیکتاش','Trabzonspor':'ترابزون‌اسپور','Istanbul Basaksehir':'باشاک‌شهیر','Al Ahli':'الاهلی','Al Ittihad':'الاتحاد','Al Shabab':'الشباب','Al Ettifaq':'الاتفاق','LA Galaxy':'لس‌آنجلس گلکسی','LAFC':'لس‌آنجلس اف‌سی','Seattle Sounders FC':'سیاتل ساندرز','New York City FC':'نیویورک سیتی','Atlanta United FC':'آتلانتا یونایتد','Celtic':'سلتیک','Rangers':'رنجرز','Club Brugge':'کلوب بروژ','Red Bull Salzburg':'سالزبورگ','Shakhtar Donetsk':'شاختار دونتسک','Dynamo Kyiv':'دینامو کی‌یف','Olympiacos':'المپیاکوس','Panathinaikos':'پاناتینایکوس','FC Copenhagen':'کپنهاگ','Red Star Belgrade':'ستاره سرخ','Dinamo Zagreb':'دینامو زاگرب','Slavia Prague':'اسلاویا پراگ'};
 
 /* ========= ابزارها ========= */
+const POS={Goalkeeper:'دروازه‌بان',Defender:'مدافع',Midfielder:'هافبک',Forward:'مهاجم'};
+const faTeam=n=>FA[n]||n||'';
 const API='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const $=s=>document.querySelector(s);
 const app=$('#app');
@@ -233,7 +236,7 @@ const STATS={possessionPct:'مالکیت توپ (٪)',totalShots:'شوت',shotsO
 function eventsHtml(d){
  const list=d.keyEvents||[];
  const icon=t=>/own goal/i.test(t)?'⚽ گل به خودی':/penalty.*(miss|saved)/i.test(t)?'❌ پنالتی از دست رفت':/goal|penalty - scored/i.test(t)?'⚽ گل':/yellow/i.test(t)?'� کارت زرد':/red/i.test(t)?'� کارت قرمز':/substitution/i.test(t)?'🔁 تعویض':'';
- const rows=list.map(e=>{const k=icon(e.type?.text||'');return k?`<div class="li"><b>${esc(fa(e.clock?.displayValue))}</b><div>${k} — ${esc(e.team?.displayName)}<div class="st">${esc((e.participants||[]).map(p=>p.athlete?.displayName).join('، ')||e.text)}</div></div></div>`:''}).join('');
+ const rows=list.map(e=>{const k=icon(e.type?.text||'');return k?`<div class="li"><b>${esc(fa(e.clock?.displayValue))}</b><div>${k} — ${esc(faTeam(e.team?.displayName))}<div class="st">${esc((e.participants||[]).map(p=>p.athlete?.displayName).join('، ')||e.text)}</div></div></div>`:''}).join('');
  return rows?`<div class="box">${rows}</div>`:empty('هنوز اتفاقی ثبت نشده است.');
 }
 function statsHtml(d,m){
@@ -268,7 +271,7 @@ function lineupHtml(d){
 }
 function infoHtml(d,m){
  const rows=[['🏟 ورزشگاه',d.gameInfo?.venue?.fullName||m.venue],['👨‍⚖️ داور',d.gameInfo?.officials?.[0]?.displayName],['👥 تماشاگر',d.gameInfo?.attendance?fa(d.gameInfo.attendance):''],['🗓 زمان',dayName(m.date)+' - '+clock(m.date)]];
- const h2h=(d.headToHeadGames?.[0]?.events||[]).slice(0,5).map(g=>`<div class="li"><span>${esc(dayName(g.gameDate))}</span><span dir="ltr">${esc(g.score)}</span><span>${esc(g.opponent?.displayName)}</span></div>`).join('');
+ const h2h=(d.headToHeadGames?.[0]?.events||[]).slice(0,5).map(g=>`<div class="li"><span>${esc(dayName(g.gameDate))}</span><span dir="ltr">${esc(g.score)}</span><span>${esc(faTeam(g.opponent?.displayName))}</span></div>`).join('');
  return `<div class="box">${rows.filter(r=>r[1]).map(r=>`<div class="li"><span>${r[0]}:</span><span>${esc(r[1])}</span></div>`).join('')}</div>${h2h?`<h2>رودرروی ${tn(d.headToHeadGames[0].team)}</h2><div class="box">${h2h}</div>`:''}`;
 }
 async function pageMatch(id,quiet){
@@ -299,13 +302,13 @@ async function tableHtml(lg){
  const html=(d.children||[]).map(g=>{
   const stat=(e,n)=>e.stats?.find(s=>s.name===n)?.value;
   const rows=[...(g.standings?.entries||[])].sort((a,b)=>stat(a,'rank')-stat(b,'rank')).map((e,i)=>`<tr data-team="${esc(e.team?.id)}" data-lg="${lg}"><td>${fa(i+1)}</td><td class="name"><div>${img(logoOf(e.team))}${tn(e.team)}</div></td>${['gamesPlayed','wins','ties','losses','pointDifferential','points'].map(n=>`<td dir="ltr">${esc(fa(stat(e,n)??'-'))}</td>`).join('')}</tr>`).join('');
-  return rows?`<div class="box tblwrap">${d.children.length>1?`<div class="lhead">${esc(g.name)}</div>`:''}<table><tr><th>#</th><th>تیم</th><th>بازی</th><th>برد</th><th>مساوی</th><th>باخت</th><th>تفاضل</th><th>امتیاز</th></tr>${rows}</table></div>`:'';
+  return rows?`<div class="box tblwrap">${d.children.length>1?`<div class="lhead">${esc(String(g.name||'').replace(/^Group /,'گروه ').replace(/League Phase/i,'مرحله لیگ'))}</div>`:''}<table><tr><th>#</th><th>تیم</th><th>بازی</th><th>برد</th><th>مساوی</th><th>باخت</th><th>تفاضل</th><th>امتیاز</th></tr>${rows}</table></div>`:'';
  }).join('');
  return html||empty('جدول این رقابت در دسترس نیست.');
 }
 async function scorersHtml(lg){
  const d=await get(`${API}${lg}/statistics`);
- const html=(d.stats||[]).map(c=>`<h2>${/goal/i.test(c.name)?'⚽ برترین گلزنان':/assist/i.test(c.name)?'🎯 برترین پاس‌گل‌دهندگان':esc(c.displayName)}</h2><div class="box">${(c.leaders||[]).slice(0,20).map((p,i)=>`<div class="li"><b>${fa(i+1)}</b><span style="flex:1">${esc(p.athlete?.displayName)}<span class="st"> ${esc(p.athlete?.team?.displayName)}</span></span><b>${esc(fa(p.value))}</b></div>`).join('')}</div>`).join('');
+ const html=(d.stats||[]).map(c=>`<h2>${/goal/i.test(c.name)?'⚽ برترین گلزنان':/assist/i.test(c.name)?'🎯 برترین پاس‌گل‌دهندگان':'📊 آمار بازیکنان'}</h2><div class="box">${(c.leaders||[]).slice(0,20).map((p,i)=>`<div class="li"><b>${fa(i+1)}</b><span style="flex:1">${esc(p.athlete?.displayName)}<span class="st"> ${esc(faTeam(p.athlete?.team?.displayName))}</span></span><b>${esc(fa(p.value))}</b></div>`).join('')}</div>`).join('');
  return html||empty('آمار بازیکنان برای این لیگ در دسترس نیست.');
 }
 async function teamsHtml(lg){
@@ -339,7 +342,7 @@ async function pageTeam(id){
  const players=roster.value?.athletes||[];
  app.innerHTML=`<button class="chip" data-act="back">→ بازگشت</button>${t?`<div class="box hero" style="margin-top:10px">${safeUrl(logoOf(t))?`<img src="${safeUrl(logoOf(t))}" alt="">`:''}<b>${tn(t)}</b><br><button class="chip" data-myteam="${esc(v.id)}">${myTeams().some(x=>x.id===v.id)?'★ تیم محبوب من':'☆ افزودن به تیم‌های محبوب'}</button></div>`:''}
  ${sec('📅 بازی‌های آینده',next,rows(next).slice(0,8))}${sec('✅ آخرین نتایج',past,rows(past).filter(m=>m.state==='post').slice(-8).reverse())}
- <h2>👥 بازیکنان</h2>${players.length?`<div class="box">${players.map(p=>`<div class="li"><b>${esc(fa(p.jersey||'-'))}</b><span style="flex:1">${esc(p.displayName)}</span><span class="st">${esc(p.position?.displayName)}</span></div>`).join('')}</div>`:empty('فهرست بازیکنان در دسترس نیست.')}`;
+ <h2>👥 بازیکنان</h2>${players.length?`<div class="box">${players.map(p=>`<div class="li"><b>${esc(fa(p.jersey||'-'))}</b><span style="flex:1">${esc(p.displayName)}</span><span class="st">${esc(POS[p.position?.displayName]||p.position?.displayName)}</span></div>`).join('')}</div>`:empty('فهرست بازیکنان در دسترس نیست.')}`;
 }
 
 /* ========= اخبار و علاقه‌مندی ========= */
@@ -347,7 +350,7 @@ const articlesHtml=d=>((d.articles||[]).map(a=>{const link=safeUrl(a.links?.web?
 const newsList=async lg=>articlesHtml(await get(`${API}${lg}/news?limit=30`));
 async function pageNews(id){
  const lg=view.lg||'eng.1';
- const head='<h2>📰 اخبار فوتبال (انگلیسی)</h2><div class="row">'+Object.entries(LEAGUES).map(([k,n])=>`<button class="chip ${k===lg?'on':''}" data-news="${k}">${n}</button>`).join('')+'</div>';
+ const head='<h2>📰 اخبار فوتبال (متن خبرها انگلیسی است)</h2><div class="row">'+Object.entries(LEAGUES).map(([k,n])=>`<button class="chip ${k===lg?'on':''}" data-news="${k}">${n}</button>`).join('')+'</div>';
  app.innerHTML=head+loading;
  try{
   const d=await get(`${API}${lg}/news?limit=30`);
@@ -508,4 +511,4 @@ render();
 checkUser();
 </script>
 </body>
-  </html>
+</html>
