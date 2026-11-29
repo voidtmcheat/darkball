@@ -98,7 +98,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 </div></header>
 
 <main class="wrap" id="app"></main>
-<footer>DARKball © 2026 — منبع نتایج: <bdi>ESPN</bdi> — نسخه ۱۰</footer>
+<footer>DARKball © 2026 — منبع نتایج: <bdi>ESPN</bdi> و <bdi>TheSportsDB</bdi> — نسخه ۱۲</footer>
 
 <nav class="bottom" id="nav">
  <button data-go="home">🏠<br>مسابقات</button>
@@ -119,6 +119,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 const MANUAL_MATCHES=[];
 
 const LEAGUES={
+ 'ir.1':'🇮🇷 لیگ برتر ایران',
  'eng.1':'🏴󠁧󠁢󠁥󠁮󠁧󠁿 لیگ برتر انگلیس','esp.1':'🇪🇸 لالیگا','ita.1':'🇮🇹 سری آ','ger.1':'🇩🇪 بوندسلیگا','fra.1':'🇫🇷 لیگ ۱ فرانسه',
  'uefa.champions':'🏆 لیگ قهرمانان اروپا','uefa.europa':'🥈 لیگ اروپا','ned.1':'🇳🇱 لیگ هلند','por.1':'🇵🇹 لیگ پرتغال',
  'tur.1':'🇹🇷 لیگ ترکیه','ksa.1':'🇸🇦 لیگ عربستان','usa.1':'🇺🇸 لیگ آمریکا'
@@ -179,21 +180,66 @@ function parseEvent(e,lg){
  const val=x=>x.score?.displayValue??x.score??'';
  return {id:String(e.id),lg,date:e.date,state,status,h:h.team||{},a:a.team||{},hs:val(h),as:val(a),venue:c.venue?.fullName};
 }
+/* ===== لیگ برتر ایران از TheSportsDB =====
+   کلید رایگان 123 برای هر روز حداکثر ۳ بازی می‌دهد و نتیجه زنده ندارد. */
+const IR_API='https://www.thesportsdb.com/api/v1/json/123/';
+const IR_FA={'Persepolis':'پرسپولیس','Esteghlal':'استقلال','Sepahan':'سپاهان','Tractor':'تراکتور','Foolad':'فولاد خوزستان','Foolad Khuzestan':'فولاد خوزستان','Zob Ahan':'ذوب‌آهن','Malavan':'ملوان','Gol Gohar':'گل‌گهر','Gol Gohar Sirjan':'گل‌گهر','Aluminium Arak':'آلومینیوم اراک','Paykan':'پیکان','Chadormalou Ardakan':'چادرملو','Nassaji Mazandaran':'نساجی','Kheybar Khorramabad':'خیبر خرم‌آباد','Shams Azar Qazvin':'شمس‌آذر','Esteghlal Khuzestan':'استقلال خوزستان','Fajr Sepasi':'فجر سپاسی','Fajr Sepasi Shiraz':'فجر سپاسی','Sanat Naft':'صنعت نفت آبادان','Mes Shahr-e Babak':'مس شهر بابک','Mes Rafsanjan':'مس رفسنجان'};
+const irCache={};
+async function irDay(day){
+ const c=irCache[day];
+ if(c&&Date.now()-c.at<60000)return c.list;
+ const d=await get(`${IR_API}eventsday.php?d=${day}&l=4742`);
+ const list=(d.events||[]).filter(e=>String(e.idLeague)==='4742').map(e=>{
+  const raw=e.strTimestamp||`${e.dateEvent}T${e.strTime||'00:00:00'}`,when=/Z|[+-]\d\d:?\d\d$/.test(raw)?raw:raw+'Z';
+  const has=![e.intHomeScore,e.intAwayScore].some(x=>x==null||x==='');
+  const passed=Date.now()-Date.parse(when),done=/^(FT|AET|PEN|Match Finished)$/i.test(e.strStatus||'')||(has&&passed>3*3600000);
+  const off=/postp|PST/i.test(e.strStatus||'')||e.strPostponed==='yes';
+  const team=(n,badge)=>({displayName:IR_FA[n]||n,en:n,logo:badge});
+  return {id:'ir'+e.idEvent,lg:'ir.1',date:when,state:done?'post':'pre',showScore:has,
+   status:off?'به تعویق افتاد':done?'پایان':passed>0?(has?'نتیجه غیرزنده':'در انتظار نتیجه'):'شروع نشده',
+   h:team(e.strHomeTeam,e.strHomeTeamBadge),a:team(e.strAwayTeam,e.strAwayTeamBadge),hs:e.intHomeScore,as:e.intAwayScore};
+ });
+ irCache[day]={at:Date.now(),list};
+ return list;
+}
+/* بازی‌های دستی لیگ ایران (ساعت به وقت تهران). هر خط: تاریخ، ساعت، میزبان، مهمان
+   بعد از بازی می‌توانی نتیجه را آخر خط بنویسی، مثل: ,2,1
+   اگر همین بازی از منبع خودکار هم برسد، فقط یک بار نمایش داده می‌شود. */
+const IR_MANUAL=[
+ ['2026-12-04','16:00','نساجی','چادرملو'],
+ ['2026-12-04','16:15','مس شهر بابک','گل‌گهر'],
+ ['2026-12-04','16:15','پرسپولیس','سپاهان'],
+ ['2026-12-04','16:30','آلومینیوم اراک','پیکان']
+];
+function addManual(list,day){
+ IR_MANUAL.forEach(([d,time,home,away,hs,as],i)=>{
+  const when=`${d}T${time}:00+03:30`;
+  if(iso(new Date(when))!==day)return;
+  const has=hs!=null&&as!=null,found=list.find(m=>m.h.displayName===home&&m.a.displayName===away);
+  if(found){if(has&&!found.showScore)Object.assign(found,{hs,as,showScore:true,state:'post',status:'پایان'});return}
+  list.push({id:'irm'+i,lg:'ir.1',date:when,state:has?'post':'pre',showScore:has,status:has?'پایان':Date.now()>Date.parse(when)?'در انتظار نتیجه':'شروع نشده',h:{displayName:home,en:''},a:{displayName:away,en:''},hs,as});
+ });
+ return list;
+}
 async function fetchDay(day){
  // ESPN بازه تاریخ را قبول نمی‌کند؛ ماه کامل را می‌گیریم و روز موردنظر را جدا می‌کنیم
  const d=new Date(day+'T12:00:00');
  const months=[...new Set([-1,0,1].map(n=>ymd(addDays(d,n)).slice(0,6)))];
- const keys=Object.keys(LEAGUES);
+ const keys=Object.keys(LEAGUES).filter(k=>k!=='ir.1');
+ const iran=irDay(day).then(list=>({list}),()=>({list:[],failed:true}));
  const res=await Promise.allSettled(keys.map(async k=>{
   const parts=await Promise.all(months.map(m=>get(`${API}${k}/scoreboard?dates=${m}&limit=500`)));
   return {events:parts.flatMap(p=>p.events||[])};
  }));
- if(res.every(r=>r.status==='rejected'))throw new Error('offline');
- const out=[];
+ const ir=await iran;
+ const irList=addManual(ir.list.filter(m=>iso(new Date(m.date))===day),day);
+ if(res.every(r=>r.status==='rejected')&&!irList.length)throw new Error('offline');
+ const out=[...irList];
  res.forEach((r,i)=>{if(r.status==='fulfilled')(r.value.events||[]).forEach(e=>{if(iso(new Date(e.date))===day)out.push(parseEvent(e,keys[i]))})});
- return {matches:out.sort((x,y)=>new Date(x.date)-new Date(y.date)),partial:res.some(r=>r.status==='rejected')};
+ return {matches:out.sort((x,y)=>new Date(x.date)-new Date(y.date)),partial:res.some(r=>r.status==='rejected'),irFailed:ir.failed};
 }
 function matchRow(m){
+ if(m.lg==='ir.1')return `<div class="m" style="cursor:default"><div class="t">${img(m.h.logo)}<span data-en="${esc(m.h.en)}">${esc(m.h.displayName)}</span></div><div class="mid"><div class="sc">${m.showScore?esc(fa(m.hs))+' - '+esc(fa(m.as)):clock(m.date)}</div><div class="st">${m.status}</div></div><div class="t away">${img(m.a.logo)}<span data-en="${esc(m.a.en)}">${esc(m.a.displayName)}</span></div><span></span></div>`;
  const score=m.state==='pre'?clock(m.date):`${fa(m.hs)} - ${fa(m.as)}`;
  const on=favs.includes(m.id);
  return `<div class="m ${m.state==='in'?'live':''}" data-match="${esc(m.id)}" data-lg="${esc(m.lg)}">
@@ -203,7 +249,7 @@ function matchRow(m){
  <button class="star ${on?'on':''}" data-fav="${esc(m.id)}" aria-label="علاقه‌مندی">${on?'★':'☆'}</button></div>`;
 }
 function groups(list){
- return Object.keys(LEAGUES).map(k=>{const g=list.filter(m=>m.lg===k);return g.length?`<div class="box"><div class="lhead"><span>${LEAGUES[k]}</span><button data-league="${k}">جدول ‹</button></div>${g.map(matchRow).join('')}</div>`:''}).join('');
+ return Object.keys(LEAGUES).map(k=>{const g=list.filter(m=>m.lg===k);return g.length?`<div class="box"><div class="lhead"><span>${LEAGUES[k]}</span>${k==='ir.1'?'':`<button data-league="${k}">جدول ‹</button>`}</div>${g.map(matchRow).join('')}</div>`:''}).join('');
 }
 function manualBox(list){
  return list.length?`<div class="box"><div class="lhead">📌 مسابقات ثبت‌شده در DARKball</div>${list.map(m=>`<div class="m"><div class="t"><span>${esc(m.home)}</span></div><div class="mid"><div class="sc">${esc(fa(m.score||m.time))}</div><div class="st">${esc(m.status)}</div></div><div class="t away"><span>${esc(m.away)}</span></div><span></span></div><div class="st" style="text-align:center;padding:5px">${esc(m.league)}</div>`).join('')}</div>`:'';
@@ -228,13 +274,13 @@ async function pageMatches(id,mode,quiet){
  if(!quiet)app.innerHTML=head+loading;
  const manual=MANUAL_MATCHES.filter(m=>mode==='home'&&m.date===day);
  try{
-  let {matches,partial}=await fetchDay(day);
+  let {matches,partial,irFailed}=await fetchDay(day);
   // بازی‌هایی که بعد از نیمه‌شب هنوز ادامه دارند
   if(mode==='live'){const y=await fetchDay(iso(addDays(new Date(),-1)));matches=y.matches.concat(matches).filter(m=>m.state==='in')}
   if(id!==token)return;
   notifyGoals(matches);
   const body=groups(matches)+manualBox(manual);
-  app.innerHTML=head+(partial?'<div class="st" style="margin-bottom:8px">⚠️ اطلاعات بعضی لیگ‌ها دریافت نشد.</div>':'')+(body||empty(mode==='live'?'الان در لیگ‌های تحت پوشش، مسابقه زنده‌ای نیست.':'برای این روز مسابقه‌ای پیدا نشد.'));
+  app.innerHTML=head+(irFailed?'<div class="st" style="margin-bottom:8px">⚠️ بازی‌های لیگ ایران دریافت نشد.</div>':'')+(partial?'<div class="st" style="margin-bottom:8px">⚠️ اطلاعات بعضی لیگ‌ها دریافت نشد.</div>':'')+(body||empty(mode==='live'?'الان در لیگ‌های تحت پوشش، مسابقه زنده‌ای نیست.':'برای این روز مسابقه‌ای پیدا نشد.'));
  }catch{if(id===token&&!quiet)app.innerHTML=head+manualBox(manual)+fail()}
  filter();
 }
@@ -326,7 +372,7 @@ async function teamsHtml(lg){
  return list.length?`<div class="grid">${list.map(({team:t})=>`<button data-team="${esc(t.id)}" data-lg="${lg}">${img(logoOf(t))}${tn(t)}</button>`).join('')}</div>`:empty('فهرست تیم‌ها در دسترس نیست.');
 }
 function pageLeagues(){
- app.innerHTML='<h2>🏆 لیگ‌ها و تیم‌ها</h2>'+Object.entries(LEAGUES).map(([k,n])=>`<button class="box pad item" style="display:block;width:100%;text-align:right" data-league="${k}">${n}</button>`).join('');
+ app.innerHTML='<h2>🏆 لیگ‌ها و تیم‌ها</h2>'+Object.entries(LEAGUES).filter(([k])=>k!=='ir.1').map(([k,n])=>`<button class="box pad item" style="display:block;width:100%;text-align:right" data-league="${k}">${n}</button>`).join('');
 }
 async function pageLeague(id){
  const v=view,tab=v.tab||'table';
